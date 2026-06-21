@@ -11,8 +11,18 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Interfaces\" />
-    <Folder Include="Repositories\" />
+    <Folder Include="Interfaces\Catalogo\" />
+    <Folder Include="Interfaces\Auditoria\" />
+    <Folder Include="Interfaces\Notificaciones\" />
+    <Folder Include="Interfaces\Penalidades\" />
+    <Folder Include="Interfaces\Prestamo\" />
+    <Folder Include="Interfaces\Seguridad\" />
+    <Folder Include="Repositories\Catalogo\" />
+    <Folder Include="Repositories\Auditoria\" />
+    <Folder Include="Repositories\Notificaciones\" />
+    <Folder Include="Repositories\Penalidades\" />
+    <Folder Include="Repositories\Prestamo\" />
+    <Folder Include="Repositories\Seguridad\" />
   </ItemGroup>
 
 </Project>
