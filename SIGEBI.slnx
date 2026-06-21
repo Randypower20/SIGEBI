@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/API/" />
+  <Folder Name="/Application/">
+    <Project Path="SIGEBI.Application/SIGEBI.Application.csproj" />
+  </Folder>
+  <Folder Name="/Desktop/" />
+  <Folder Name="/Domain/">
+    <Project Path="SIGEBI.Domain/SIGEBI.Domain.csproj" />
+    <Project Path="SIGEBI.Model/SIGEBI.Model.csproj" Id="b0f597c8-a0c1-431c-a07b-4b84011fda82" />
+  </Folder>
+  <Folder Name="/Infraestructure/">
+    <Project Path="SIGEBI.Infraestructure/SIGEBI.Infraestructure.csproj" Id="04e1a08e-5a6c-4487-8503-5ece8bfca387" />
+    <Project Path="SIGEBI.Persistence/SIGEBI.Persistence.csproj" Id="97067cca-8559-4097-8d72-5ed2331488e0" />
+  </Folder>
+  <Folder Name="/IOC/">
+    <Project Path="SIGEBI.IOC/SIGEBI.IOC.csproj" Id="dc66577c-b369-421c-bd2b-2b4e3787f86a" />
+  </Folder>
+  <Folder Name="/Tests/" />
+  <Folder Name="/Web/" />
+</Solution>
