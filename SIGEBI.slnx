@@ -1,5 +1,7 @@
 <Solution>
-  <Folder Name="/API/" />
+  <Folder Name="/API/">
+    <Project Path="SIGEBI.API/SIGEBI.API.csproj" Id="e80c9254-39cb-4a9e-a522-672352b038c4" />
+  </Folder>
   <Folder Name="/Application/">
     <Project Path="SIGEBI.Application/SIGEBI.Application.csproj" />
   </Folder>

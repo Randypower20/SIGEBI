@@ -11,18 +11,16 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Interfaces\Catalogo\" />
-    <Folder Include="Interfaces\Auditoria\" />
-    <Folder Include="Interfaces\Notificaciones\" />
-    <Folder Include="Interfaces\Penalidades\" />
-    <Folder Include="Interfaces\Prestamo\" />
-    <Folder Include="Interfaces\Seguridad\" />
-    <Folder Include="Repositories\Catalogo\" />
-    <Folder Include="Repositories\Auditoria\" />
-    <Folder Include="Repositories\Notificaciones\" />
-    <Folder Include="Repositories\Penalidades\" />
-    <Folder Include="Repositories\Prestamo\" />
-    <Folder Include="Repositories\Seguridad\" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.28" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.28">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.28" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.28">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
   </ItemGroup>
 
 </Project>
