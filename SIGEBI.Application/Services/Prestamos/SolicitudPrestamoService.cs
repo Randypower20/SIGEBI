@@ -94,6 +94,16 @@ namespace SIGEBI.Application.Services.Prestamos
                 return OperationResult<SolicitudPrestamoDto>.Fail("El recurso bibliográfico indicado no existe.");
             }
 
+            var existeSolicitudPendiente = await _solicitudPrestamoRepository.ExistsAsync(x =>
+                x.UsuarioId == dto.UsuarioId &&
+                x.RecursoBibliograficoId == dto.RecursoBibliograficoId &&
+                x.Estado == EstadoSolicitud.Pendiente);
+
+            if (existeSolicitudPendiente)
+            {
+                return OperationResult<SolicitudPrestamoDto>.Fail("El usuario ya tiene una solicitud pendiente para este recurso.");
+            }
+
             var solicitud = new SolicitudPrestamo
             {
                 UsuarioId = dto.UsuarioId,
@@ -128,13 +138,32 @@ namespace SIGEBI.Application.Services.Prestamos
                 return OperationResult<SolicitudPrestamoDto>.Fail("La solicitud de préstamo no existe.");
             }
 
-            if (dto.Estado == EstadoSolicitud.Rechazada && string.IsNullOrWhiteSpace(dto.MotivoRechazo))
+            if (solicitud.Estado != EstadoSolicitud.Pendiente)
+            {
+                return OperationResult<SolicitudPrestamoDto>.Fail("Solo se puede decidir una solicitud pendiente.");
+            }
+
+            if (dto.Estado != EstadoSolicitud.Aprobada && dto.Estado != EstadoSolicitud.Rechazada)
+            {
+                return OperationResult<SolicitudPrestamoDto>.Fail("La solicitud debe aprobarse o rechazarse.");
+            }
+
+            var motivoRechazo = string.IsNullOrWhiteSpace(dto.MotivoRechazo)
+                ? null
+                : dto.MotivoRechazo.Trim();
+
+            if (dto.Estado == EstadoSolicitud.Rechazada && motivoRechazo is null)
             {
                 return OperationResult<SolicitudPrestamoDto>.Fail("Debe indicar el motivo de rechazo.");
             }
 
+            if (motivoRechazo?.Length > 500)
+            {
+                return OperationResult<SolicitudPrestamoDto>.Fail("El motivo de rechazo no puede tener más de 500 caracteres.");
+            }
+
             solicitud.Estado = dto.Estado;
-            solicitud.MotivoRechazo = dto.MotivoRechazo;
+            solicitud.MotivoRechazo = dto.Estado == EstadoSolicitud.Rechazada ? motivoRechazo : null;
 
             await _solicitudPrestamoRepository.UpdateEntityAsync(solicitud);
 

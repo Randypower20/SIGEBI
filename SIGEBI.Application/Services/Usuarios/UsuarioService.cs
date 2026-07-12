@@ -4,6 +4,7 @@ using SIGEBI.Application.Interfaces.Usuarios;
 using SIGEBI.Domain.Entities.Usuarios;
 using SIGEBI.Domain.Enums;
 using SIGEBI.Persistence.Interfaces.Usuarios;
+using System.Net.Mail;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -89,7 +90,33 @@ namespace SIGEBI.Application.Services.Usuarios
                 return OperationResult<UsuarioDto>.Fail("La contraseña del usuario es obligatoria.");
             }
 
-            var correoExiste = await _usuarioRepository.ExistsAsync(x => x.Correo == dto.Correo);
+            var nombre = dto.Nombre.Trim();
+            var apellido = dto.Apellido.Trim();
+            var correo = dto.Correo.Trim().ToLowerInvariant();
+
+            var errorNombre = ValidarNombrePersona(nombre, "nombre");
+            if (errorNombre is not null)
+            {
+                return OperationResult<UsuarioDto>.Fail(errorNombre);
+            }
+
+            var errorApellido = ValidarNombrePersona(apellido, "apellido");
+            if (errorApellido is not null)
+            {
+                return OperationResult<UsuarioDto>.Fail(errorApellido);
+            }
+
+            if (correo.Length > 100 || !EsCorreoValido(correo))
+            {
+                return OperationResult<UsuarioDto>.Fail("El correo del usuario no tiene un formato válido o supera los 100 caracteres.");
+            }
+
+            if (dto.Contrasena.Length < 8)
+            {
+                return OperationResult<UsuarioDto>.Fail("La contraseña debe tener al menos 8 caracteres.");
+            }
+
+            var correoExiste = await _usuarioRepository.ExistsAsync(x => x.Correo == correo);
 
             if (correoExiste)
             {
@@ -105,9 +132,9 @@ namespace SIGEBI.Application.Services.Usuarios
 
             var usuario = new Usuario
             {
-                Nombre = dto.Nombre,
-                Apellido = dto.Apellido,
-                Correo = dto.Correo,
+                Nombre = nombre,
+                Apellido = apellido,
+                Correo = correo,
                 ContrasenaHash = HashPassword(dto.Contrasena),
                 Estado = dto.Estado == 0 ? EstadoUsuario.Activo : dto.Estado,
                 TipoUsuarioId = dto.TipoUsuarioId
@@ -153,6 +180,27 @@ namespace SIGEBI.Application.Services.Usuarios
                 return OperationResult<UsuarioDto>.Fail("El correo del usuario es obligatorio.");
             }
 
+            var nombre = dto.Nombre.Trim();
+            var apellido = dto.Apellido.Trim();
+            var correo = dto.Correo.Trim().ToLowerInvariant();
+
+            var errorNombre = ValidarNombrePersona(nombre, "nombre");
+            if (errorNombre is not null)
+            {
+                return OperationResult<UsuarioDto>.Fail(errorNombre);
+            }
+
+            var errorApellido = ValidarNombrePersona(apellido, "apellido");
+            if (errorApellido is not null)
+            {
+                return OperationResult<UsuarioDto>.Fail(errorApellido);
+            }
+
+            if (correo.Length > 100 || !EsCorreoValido(correo))
+            {
+                return OperationResult<UsuarioDto>.Fail("El correo del usuario no tiene un formato válido o supera los 100 caracteres.");
+            }
+
             var tipoUsuario = await _tipoUsuarioRepository.GetEntityByIdAsync(dto.TipoUsuarioId);
 
             if (tipoUsuario is null)
@@ -161,7 +209,7 @@ namespace SIGEBI.Application.Services.Usuarios
             }
 
             var correoExiste = await _usuarioRepository.ExistsAsync(x =>
-                x.Correo == dto.Correo &&
+                x.Correo == correo &&
                 x.Id != dto.Id);
 
             if (correoExiste)
@@ -169,9 +217,9 @@ namespace SIGEBI.Application.Services.Usuarios
                 return OperationResult<UsuarioDto>.Fail("Ya existe otro usuario con ese correo.");
             }
 
-            usuario.Nombre = dto.Nombre;
-            usuario.Apellido = dto.Apellido;
-            usuario.Correo = dto.Correo;
+            usuario.Nombre = nombre;
+            usuario.Apellido = apellido;
+            usuario.Correo = correo;
             usuario.Estado = dto.Estado;
             usuario.TipoUsuarioId = dto.TipoUsuarioId;
 
@@ -213,6 +261,34 @@ namespace SIGEBI.Application.Services.Usuarios
             var hashBytes = sha256.ComputeHash(bytes);
 
             return Convert.ToBase64String(hashBytes);
+        }
+
+        private static string? ValidarNombrePersona(string valor, string campo)
+        {
+            if (valor.Length > 50)
+            {
+                return $"El {campo} no puede tener más de 50 caracteres.";
+            }
+
+            if (valor.Any(char.IsDigit))
+            {
+                return $"El {campo} no puede contener números.";
+            }
+
+            return null;
+        }
+
+        private static bool EsCorreoValido(string correo)
+        {
+            try
+            {
+                var direccion = new MailAddress(correo);
+                return direccion.Address == correo;
+            }
+            catch (FormatException)
+            {
+                return false;
+            }
         }
     }
 }

@@ -55,7 +55,16 @@ namespace SIGEBI.Application.Services.Usuarios
                 return OperationResult<TipoUsuarioDto>.Fail("El nombre del tipo de usuario es obligatorio.");
             }
 
-            var exists = await _tipoUsuarioRepository.ExistsAsync(x => x.Nombre == dto.Nombre);
+            var nombre = dto.Nombre.Trim();
+            var descripcion = string.IsNullOrWhiteSpace(dto.Descripcion) ? null : dto.Descripcion.Trim();
+            var errorValidacion = ValidarCampos(nombre, descripcion);
+
+            if (errorValidacion is not null)
+            {
+                return OperationResult<TipoUsuarioDto>.Fail(errorValidacion);
+            }
+
+            var exists = await _tipoUsuarioRepository.ExistsAsync(x => x.Nombre == nombre);
 
             if (exists)
             {
@@ -64,8 +73,8 @@ namespace SIGEBI.Application.Services.Usuarios
 
             var tipoUsuario = new TipoUsuario
             {
-                Nombre = dto.Nombre,
-                Descripcion = dto.Descripcion
+                Nombre = nombre,
+                Descripcion = descripcion
             };
 
             await _tipoUsuarioRepository.SaveEntityAsync(tipoUsuario);
@@ -94,8 +103,26 @@ namespace SIGEBI.Application.Services.Usuarios
                 return OperationResult<TipoUsuarioDto>.Fail("El nombre del tipo de usuario es obligatorio.");
             }
 
-            tipoUsuario.Nombre = dto.Nombre;
-            tipoUsuario.Descripcion = dto.Descripcion;
+            var nombre = dto.Nombre.Trim();
+            var descripcion = string.IsNullOrWhiteSpace(dto.Descripcion) ? null : dto.Descripcion.Trim();
+            var errorValidacion = ValidarCampos(nombre, descripcion);
+
+            if (errorValidacion is not null)
+            {
+                return OperationResult<TipoUsuarioDto>.Fail(errorValidacion);
+            }
+
+            var exists = await _tipoUsuarioRepository.ExistsAsync(x =>
+                x.Nombre == nombre &&
+                x.Id != dto.Id);
+
+            if (exists)
+            {
+                return OperationResult<TipoUsuarioDto>.Fail("Ya existe otro tipo de usuario con ese nombre.");
+            }
+
+            tipoUsuario.Nombre = nombre;
+            tipoUsuario.Descripcion = descripcion;
 
             await _tipoUsuarioRepository.UpdateEntityAsync(tipoUsuario);
 
@@ -121,6 +148,21 @@ namespace SIGEBI.Application.Services.Usuarios
             await _tipoUsuarioRepository.RemoveEntityAsync(tipoUsuario);
 
             return OperationResult.Ok("Tipo de usuario eliminado correctamente.");
+        }
+
+        private static string? ValidarCampos(string nombre, string? descripcion)
+        {
+            if (nombre.Length > 50)
+            {
+                return "El nombre del tipo de usuario no puede tener más de 50 caracteres.";
+            }
+
+            if (descripcion?.Length > 300)
+            {
+                return "La descripción del tipo de usuario no puede tener más de 300 caracteres.";
+            }
+
+            return null;
         }
     }
 }

@@ -55,7 +55,16 @@ namespace SIGEBI.Application.Services.Catalogo
                 return OperationResult<CategoriaDto>.Fail("El nombre de la categoría es obligatorio.");
             }
 
-            var exists = await _categoriaRepository.ExistsAsync(x => x.Nombre == dto.Nombre);
+            var nombre = dto.Nombre.Trim();
+            var descripcion = string.IsNullOrWhiteSpace(dto.Descripcion) ? null : dto.Descripcion.Trim();
+            var errorValidacion = ValidarCampos(nombre, descripcion);
+
+            if (errorValidacion is not null)
+            {
+                return OperationResult<CategoriaDto>.Fail(errorValidacion);
+            }
+
+            var exists = await _categoriaRepository.ExistsAsync(x => x.Nombre == nombre);
 
             if (exists)
             {
@@ -64,8 +73,8 @@ namespace SIGEBI.Application.Services.Catalogo
 
             var categoria = new Categoria
             {
-                Nombre = dto.Nombre,
-                Descripcion = dto.Descripcion
+                Nombre = nombre,
+                Descripcion = descripcion
             };
 
             await _categoriaRepository.SaveEntityAsync(categoria);
@@ -94,8 +103,17 @@ namespace SIGEBI.Application.Services.Catalogo
                 return OperationResult<CategoriaDto>.Fail("El nombre de la categoría es obligatorio.");
             }
 
+            var nombre = dto.Nombre.Trim();
+            var descripcion = string.IsNullOrWhiteSpace(dto.Descripcion) ? null : dto.Descripcion.Trim();
+            var errorValidacion = ValidarCampos(nombre, descripcion);
+
+            if (errorValidacion is not null)
+            {
+                return OperationResult<CategoriaDto>.Fail(errorValidacion);
+            }
+
             var exists = await _categoriaRepository.ExistsAsync(x =>
-                x.Nombre == dto.Nombre &&
+                x.Nombre == nombre &&
                 x.Id != dto.Id);
 
             if (exists)
@@ -103,8 +121,8 @@ namespace SIGEBI.Application.Services.Catalogo
                 return OperationResult<CategoriaDto>.Fail("Ya existe otra categoría con ese nombre.");
             }
 
-            categoria.Nombre = dto.Nombre;
-            categoria.Descripcion = dto.Descripcion;
+            categoria.Nombre = nombre;
+            categoria.Descripcion = descripcion;
 
             await _categoriaRepository.UpdateEntityAsync(categoria);
 
@@ -130,6 +148,21 @@ namespace SIGEBI.Application.Services.Catalogo
             await _categoriaRepository.RemoveEntityAsync(categoria);
 
             return OperationResult.Ok("Categoría eliminada correctamente.");
+        }
+
+        private static string? ValidarCampos(string nombre, string? descripcion)
+        {
+            if (nombre.Length > 80)
+            {
+                return "El nombre de la categoría no puede tener más de 80 caracteres.";
+            }
+
+            if (descripcion?.Length > 300)
+            {
+                return "La descripción de la categoría no puede tener más de 300 caracteres.";
+            }
+
+            return null;
         }
     }
 }

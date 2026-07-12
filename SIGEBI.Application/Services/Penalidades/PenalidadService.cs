@@ -91,9 +91,21 @@ namespace SIGEBI.Application.Services.Penalidades
                 return OperationResult<PenalidadDto>.Fail("El préstamo indicado no existe.");
             }
 
+            if (prestamo.UsuarioId != dto.UsuarioId)
+            {
+                return OperationResult<PenalidadDto>.Fail("El préstamo no pertenece al usuario indicado.");
+            }
+
             if (string.IsNullOrWhiteSpace(dto.Motivo))
             {
                 return OperationResult<PenalidadDto>.Fail("El motivo de la penalidad es obligatorio.");
+            }
+
+            var motivo = dto.Motivo.Trim();
+
+            if (motivo.Length > 500)
+            {
+                return OperationResult<PenalidadDto>.Fail("El motivo de la penalidad no puede tener más de 500 caracteres.");
             }
 
             var existePenalidadActiva = await _penalidadRepository.ExistsAsync(x =>
@@ -110,7 +122,7 @@ namespace SIGEBI.Application.Services.Penalidades
             {
                 UsuarioId = dto.UsuarioId,
                 PrestamoId = dto.PrestamoId,
-                Motivo = dto.Motivo,
+                Motivo = motivo,
                 FechaInicio = DateTime.Now,
                 Estado = EstadoPenalizacion.Activa
             };
@@ -148,6 +160,26 @@ namespace SIGEBI.Application.Services.Penalidades
                 return OperationResult<PenalidadDto>.Fail("El motivo de la penalidad es obligatorio.");
             }
 
+            if (!Enum.IsDefined(dto.Estado))
+            {
+                return OperationResult<PenalidadDto>.Fail("El estado de la penalidad no es válido.");
+            }
+
+            var motivo = dto.Motivo.Trim();
+            var motivoResolucion = string.IsNullOrWhiteSpace(dto.MotivoResolucion)
+                ? null
+                : dto.MotivoResolucion.Trim();
+
+            if (motivo.Length > 500 || motivoResolucion?.Length > 500)
+            {
+                return OperationResult<PenalidadDto>.Fail("Los motivos de penalidad no pueden tener más de 500 caracteres.");
+            }
+
+            if (dto.Estado == EstadoPenalizacion.Resuelta && motivoResolucion is null)
+            {
+                return OperationResult<PenalidadDto>.Fail("Debe indicar el motivo de resolución de la penalidad.");
+            }
+
             if (dto.UsuarioResolucionId.HasValue)
             {
                 var usuarioResolucion = await _usuarioRepository.GetEntityByIdAsync(dto.UsuarioResolucionId.Value);
@@ -158,8 +190,8 @@ namespace SIGEBI.Application.Services.Penalidades
                 }
             }
 
-            penalidad.Motivo = dto.Motivo;
-            penalidad.MotivoResolucion = dto.MotivoResolucion;
+            penalidad.Motivo = motivo;
+            penalidad.MotivoResolucion = motivoResolucion;
             penalidad.UsuarioResolucionId = dto.UsuarioResolucionId;
             penalidad.Estado = dto.Estado;
 

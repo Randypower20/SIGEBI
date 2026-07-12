@@ -10,6 +10,7 @@ namespace SIGEBI.IOC
     {
         public static void AddPrestamoDependency(this IServiceCollection services)
         {
+            //Repositorios
             services.AddScoped<IPrestamoRepository, PrestamoRepository>();
             services.AddScoped<ISolicitudPrestamoRepository, SolicitudPrestamoRepository>();
 
@@ -17,9 +18,10 @@ namespace SIGEBI.IOC
 
 
 
-
+            //Servicios
             services.AddScoped<IPrestamoService, PrestamoService>();
             services.AddScoped<ISolicitudPrestamoService, SolicitudPrestamoService>();
+            services.AddScoped<IDevolucionService, DevolucionService>();
         }
     }
 }

@@ -8,11 +8,7 @@ namespace SIGEBI.API.Controllers.Usuarios
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class UsuarioController : ControllerBase
-    {
-
-        [Route("api/[controller]")]
-        [ApiController]
+    
         public class UsuariosController : ControllerBase
         {
             private readonly IUsuarioService _usuarioService;
@@ -79,4 +75,3 @@ namespace SIGEBI.API.Controllers.Usuarios
 
         }
     }
-}

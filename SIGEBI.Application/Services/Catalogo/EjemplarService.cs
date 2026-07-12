@@ -4,6 +4,7 @@ using SIGEBI.Application.Interfaces.Catalogo;
 using SIGEBI.Domain.Entities.Catalogo;
 using SIGEBI.Domain.Enums;
 using SIGEBI.Persistence.Interfaces.Catalogo;
+using SIGEBI.Persistence.Interfaces.Prestamos;
 
 namespace SIGEBI.Application.Services.Catalogo
 {
@@ -11,13 +12,16 @@ namespace SIGEBI.Application.Services.Catalogo
     {
         private readonly IEjemplarRepository _ejemplarRepository;
         private readonly IRecursoBibliograficoRepository _recursoBibliograficoRepository;
+        private readonly IPrestamoRepository _prestamoRepository;
 
         public EjemplarService(
             IEjemplarRepository ejemplarRepository,
-            IRecursoBibliograficoRepository recursoBibliograficoRepository)
+            IRecursoBibliograficoRepository recursoBibliograficoRepository,
+            IPrestamoRepository prestamoRepository)
         {
             _ejemplarRepository = ejemplarRepository;
             _recursoBibliograficoRepository = recursoBibliograficoRepository;
+            _prestamoRepository = prestamoRepository;
         }
 
         public async Task<OperationResult<List<EjemplarDto>>> GetAllAsync()
@@ -96,6 +100,11 @@ namespace SIGEBI.Application.Services.Catalogo
                 return OperationResult<EjemplarDto>.Fail("El ejemplar no existe.");
             }
 
+            if (await TienePrestamoActivoAsync(ejemplar.Id))
+            {
+                return OperationResult<EjemplarDto>.Fail("No se puede modificar un ejemplar con un préstamo activo.");
+            }
+
             var recurso = await _recursoBibliograficoRepository.GetEntityByIdAsync(dto.RecursoBibliograficoId);
 
             if (recurso is null)
@@ -128,9 +137,23 @@ namespace SIGEBI.Application.Services.Catalogo
                 return OperationResult.Fail("El ejemplar no existe.");
             }
 
+            if (await TienePrestamoActivoAsync(ejemplar.Id))
+            {
+                return OperationResult.Fail("No se puede eliminar un ejemplar con un préstamo activo.");
+            }
+
             await _ejemplarRepository.RemoveEntityAsync(ejemplar);
 
             return OperationResult.Ok("Ejemplar eliminado correctamente.");
+        }
+
+        private async Task<bool> TienePrestamoActivoAsync(int ejemplarId)
+        {
+            var prestamos = await _prestamoRepository.GetAllAsync();
+
+            return prestamos.Any(prestamo =>
+                prestamo.EjemplarId == ejemplarId &&
+                prestamo.Estado == EstadoPrestamo.Activo);
         }
     }
 }

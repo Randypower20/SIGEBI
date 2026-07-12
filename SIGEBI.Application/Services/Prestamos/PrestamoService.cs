@@ -1,8 +1,9 @@
-Ôªøusing SIGEBI.Application.Base;
+using SIGEBI.Application.Base;
 using SIGEBI.Application.Dtos.Prestamos;
 using SIGEBI.Application.Interfaces.Prestamos;
 using SIGEBI.Domain.Entities.Catalogo;
 using SIGEBI.Domain.Entities.Prestamos;
+using SIGEBI.Domain.Entities.Usuarios;
 using SIGEBI.Domain.Enums;
 using SIGEBI.Persistence.Interfaces.Catalogo;
 using SIGEBI.Persistence.Interfaces.Prestamos;
@@ -48,13 +49,14 @@ namespace SIGEBI.Application.Services.Prestamos
                 var recurso = ejemplar is null
                     ? null
                     : recursos.FirstOrDefault(r => r.Id == ejemplar.RecursoBibliograficoId);
+                var usuario = usuarios.FirstOrDefault(u => u.Id == prestamo.UsuarioId);
 
                 return new PrestamoDto
                 {
                     Id = prestamo.Id,
                     SolicitudPrestamoId = prestamo.SolicitudPrestamoId,
                     UsuarioId = prestamo.UsuarioId,
-                    UsuarioNombre = usuarios.FirstOrDefault(u => u.Id == prestamo.UsuarioId)?.Nombre,
+                    UsuarioNombre = ObtenerNombreCompleto(usuario),
                     EjemplarId = prestamo.EjemplarId,
                     TituloRecurso = recurso?.Titulo,
                     FechaPrestamo = prestamo.FechaPrestamo,
@@ -65,7 +67,7 @@ namespace SIGEBI.Application.Services.Prestamos
                 };
             }).ToList();
 
-            return OperationResult<List<PrestamoDto>>.Ok(result, "Pr√©stamos obtenidos correctamente.");
+            return OperationResult<List<PrestamoDto>>.Ok(result, "PrÈstamos obtenidos correctamente.");
         }
 
         public async Task<OperationResult<PrestamoDto>> GetByIdAsync(int id)
@@ -74,7 +76,7 @@ namespace SIGEBI.Application.Services.Prestamos
 
             if (prestamo is null)
             {
-                return OperationResult<PrestamoDto>.Fail("El pr√©stamo no existe.");
+                return OperationResult<PrestamoDto>.Fail("El prÈstamo no existe.");
             }
 
             var usuario = await _usuarioRepository.GetEntityByIdAsync(prestamo.UsuarioId);
@@ -93,7 +95,7 @@ namespace SIGEBI.Application.Services.Prestamos
                 Id = prestamo.Id,
                 SolicitudPrestamoId = prestamo.SolicitudPrestamoId,
                 UsuarioId = prestamo.UsuarioId,
-                UsuarioNombre = usuario?.Nombre,
+                UsuarioNombre = ObtenerNombreCompleto(usuario),
                 EjemplarId = prestamo.EjemplarId,
                 TituloRecurso = tituloRecurso,
                 FechaPrestamo = prestamo.FechaPrestamo,
@@ -103,7 +105,7 @@ namespace SIGEBI.Application.Services.Prestamos
                 Estado = prestamo.Estado
             };
 
-            return OperationResult<PrestamoDto>.Ok(result, "Pr√©stamo obtenido correctamente.");
+            return OperationResult<PrestamoDto>.Ok(result, "PrÈstamo obtenido correctamente.");
         }
 
         public async Task<OperationResult<PrestamoDto>> SaveAsync(RegistrarPrestamoDto dto)
@@ -117,7 +119,7 @@ namespace SIGEBI.Application.Services.Prestamos
 
             if (usuario.Estado != EstadoUsuario.Activo)
             {
-                return OperationResult<PrestamoDto>.Fail("El usuario no est√° activo.");
+                return OperationResult<PrestamoDto>.Fail("El usuario no est· activo.");
             }
 
             var ejemplar = await _ejemplarRepository.GetEntityByIdAsync(dto.EjemplarId);
@@ -129,12 +131,12 @@ namespace SIGEBI.Application.Services.Prestamos
 
             if (ejemplar.Estado != EstadoEjemplar.Disponible)
             {
-                return OperationResult<PrestamoDto>.Fail("El ejemplar no est√° disponible para pr√©stamo.");
+                return OperationResult<PrestamoDto>.Fail("El ejemplar no est· disponible para prÈstamo.");
             }
 
             if (dto.FechaLimite <= DateTime.Now)
             {
-                return OperationResult<PrestamoDto>.Fail("La fecha l√≠mite debe ser mayor que la fecha actual.");
+                return OperationResult<PrestamoDto>.Fail("La fecha lÌmite debe ser mayor que la fecha actual.");
             }
 
             if (dto.SolicitudPrestamoId.HasValue)
@@ -143,12 +145,12 @@ namespace SIGEBI.Application.Services.Prestamos
 
                 if (solicitud is null)
                 {
-                    return OperationResult<PrestamoDto>.Fail("La solicitud de pr√©stamo indicada no existe.");
+                    return OperationResult<PrestamoDto>.Fail("La solicitud de prÈstamo indicada no existe.");
                 }
 
                 if (solicitud.Estado != EstadoSolicitud.Aprobada)
                 {
-                    return OperationResult<PrestamoDto>.Fail("La solicitud de pr√©stamo debe estar aprobada.");
+                    return OperationResult<PrestamoDto>.Fail("La solicitud de prÈstamo debe estar aprobada.");
                 }
 
                 if (solicitud.UsuarioId != dto.UsuarioId)
@@ -171,7 +173,7 @@ namespace SIGEBI.Application.Services.Prestamos
 
             if (usuarioTieneEseEjemplarPrestado)
             {
-                return OperationResult<PrestamoDto>.Fail("El usuario ya tiene este ejemplar en pr√©stamo.");
+                return OperationResult<PrestamoDto>.Fail("El usuario ya tiene este ejemplar en prÈstamo.");
             }
 
             var estadoAnterior = ejemplar.Estado;
@@ -207,7 +209,7 @@ namespace SIGEBI.Application.Services.Prestamos
                 Id = prestamo.Id,
                 SolicitudPrestamoId = prestamo.SolicitudPrestamoId,
                 UsuarioId = prestamo.UsuarioId,
-                UsuarioNombre = usuario.Nombre,
+                UsuarioNombre = ObtenerNombreCompleto(usuario),
                 EjemplarId = prestamo.EjemplarId,
                 TituloRecurso = recurso?.Titulo,
                 FechaPrestamo = prestamo.FechaPrestamo,
@@ -217,7 +219,7 @@ namespace SIGEBI.Application.Services.Prestamos
                 Estado = prestamo.Estado
             };
 
-            return OperationResult<PrestamoDto>.Ok(result, "Pr√©stamo registrado correctamente.");
+            return OperationResult<PrestamoDto>.Ok(result, "PrÈstamo registrado correctamente.");
         }
 
         public async Task<OperationResult<PrestamoDto>> UpdateAsync(PrestamoDto dto)
@@ -226,17 +228,17 @@ namespace SIGEBI.Application.Services.Prestamos
 
             if (prestamo is null)
             {
-                return OperationResult<PrestamoDto>.Fail("El pr√©stamo no existe.");
+                return OperationResult<PrestamoDto>.Fail("El prÈstamo no existe.");
             }
 
             if (prestamo.Estado == EstadoPrestamo.Cerrado)
             {
-                return OperationResult<PrestamoDto>.Fail("No se puede actualizar un pr√©stamo cerrado.");
+                return OperationResult<PrestamoDto>.Fail("No se puede actualizar un prÈstamo cerrado.");
             }
 
             if (dto.FechaLimite <= prestamo.FechaPrestamo)
             {
-                return OperationResult<PrestamoDto>.Fail("La fecha l√≠mite debe ser mayor que la fecha de pr√©stamo.");
+                return OperationResult<PrestamoDto>.Fail("La fecha lÌmite debe ser mayor que la fecha de prÈstamo.");
             }
 
             prestamo.FechaLimite = dto.FechaLimite;
@@ -246,7 +248,17 @@ namespace SIGEBI.Application.Services.Prestamos
 
             var result = await GetByIdAsync(prestamo.Id);
 
-            return OperationResult<PrestamoDto>.Ok(result.Data!, "Pr√©stamo actualizado correctamente.");
+            return OperationResult<PrestamoDto>.Ok(result.Data!, "PrÈstamo actualizado correctamente.");
+        }
+
+        private static string? ObtenerNombreCompleto(Usuario? usuario)
+        {
+            if (usuario is null)
+            {
+                return null;
+            }
+
+            return $"{usuario.Nombre} {usuario.Apellido}".Trim();
         }
 
         public async Task<OperationResult> RemoveAsync(int id)
@@ -255,17 +267,17 @@ namespace SIGEBI.Application.Services.Prestamos
 
             if (prestamo is null)
             {
-                return OperationResult.Fail("El pr√©stamo no existe.");
+                return OperationResult.Fail("El prÈstamo no existe.");
             }
 
             if (prestamo.Estado == EstadoPrestamo.Activo)
             {
-                return OperationResult.Fail("No se puede eliminar un pr√©stamo activo. Primero debe cerrarse o devolverse.");
+                return OperationResult.Fail("No se puede eliminar un prÈstamo activo. Primero debe cerrarse o devolverse.");
             }
 
             await _prestamoRepository.RemoveEntityAsync(prestamo);
 
-            return OperationResult.Ok("Pr√©stamo eliminado correctamente.");
+            return OperationResult.Ok("PrÈstamo eliminado correctamente.");
 
         }
     }

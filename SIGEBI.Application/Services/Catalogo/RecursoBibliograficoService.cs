@@ -49,7 +49,9 @@ namespace SIGEBI.Application.Services.Catalogo
                     {
                         Id = a!.Id,
                         Nombre = a.Nombre,
-                        Apellido = a.Apellido
+                        Apellido = a.Apellido,
+                        CorreoElectronico = a.CorreoElectronico,
+                        Especialidad = a.Especialidad
                     })
                     .ToList();
 
@@ -99,7 +101,9 @@ namespace SIGEBI.Application.Services.Catalogo
                 {
                     Id = a!.Id,
                     Nombre = a.Nombre,
-                    Apellido = a.Apellido
+                    Apellido = a.Apellido,
+                    CorreoElectronico = a.CorreoElectronico,
+                    Especialidad = a.Especialidad
                 })
                 .ToList();
 
@@ -131,6 +135,24 @@ namespace SIGEBI.Application.Services.Catalogo
                 return OperationResult<RecursoBibliograficoDto>.Fail("El título del recurso es obligatorio.");
             }
 
+            var identificador = dto.Identificador.Trim();
+            var titulo = dto.Titulo.Trim();
+
+            if (identificador.Length > 50)
+            {
+                return OperationResult<RecursoBibliograficoDto>.Fail("El identificador no puede tener más de 50 caracteres.");
+            }
+
+            if (titulo.Length > 200)
+            {
+                return OperationResult<RecursoBibliograficoDto>.Fail("El título no puede tener más de 200 caracteres.");
+            }
+
+            if (dto.FechaPublicacion.HasValue && dto.FechaPublicacion.Value.Date > DateTime.Today)
+            {
+                return OperationResult<RecursoBibliograficoDto>.Fail("La fecha de publicación no puede ser futura.");
+            }
+
             if (dto.CantidadEjemplares <= 0)
             {
                 return OperationResult<RecursoBibliograficoDto>.Fail("La cantidad de ejemplares debe ser mayor que cero.");
@@ -142,7 +164,7 @@ namespace SIGEBI.Application.Services.Catalogo
             }
 
             var identificadorExiste = await _recursoBibliograficoRepository.ExistsAsync(x =>
-                x.Identificador == dto.Identificador);
+                x.Identificador == identificador);
 
             if (identificadorExiste)
             {
@@ -168,8 +190,8 @@ namespace SIGEBI.Application.Services.Catalogo
 
             var recurso = new RecursoBibliografico
             {
-                Identificador = dto.Identificador,
-                Titulo = dto.Titulo,
+                Identificador = identificador,
+                Titulo = titulo,
                 FechaPublicacion = dto.FechaPublicacion,
                 CategoriaId = dto.CategoriaId
             };
@@ -228,8 +250,26 @@ namespace SIGEBI.Application.Services.Catalogo
                 return OperationResult<RecursoBibliograficoDto>.Fail("El título del recurso es obligatorio.");
             }
 
+            var identificador = dto.Identificador.Trim();
+            var titulo = dto.Titulo.Trim();
+
+            if (identificador.Length > 50)
+            {
+                return OperationResult<RecursoBibliograficoDto>.Fail("El identificador no puede tener más de 50 caracteres.");
+            }
+
+            if (titulo.Length > 200)
+            {
+                return OperationResult<RecursoBibliograficoDto>.Fail("El título no puede tener más de 200 caracteres.");
+            }
+
+            if (dto.FechaPublicacion.HasValue && dto.FechaPublicacion.Value.Date > DateTime.Today)
+            {
+                return OperationResult<RecursoBibliograficoDto>.Fail("La fecha de publicación no puede ser futura.");
+            }
+
             var identificadorExiste = await _recursoBibliograficoRepository.ExistsAsync(x =>
-                x.Identificador == dto.Identificador &&
+                x.Identificador == identificador &&
                 x.Id != dto.Id);
 
             if (identificadorExiste)
@@ -259,8 +299,8 @@ namespace SIGEBI.Application.Services.Catalogo
                 }
             }
 
-            recurso.Identificador = dto.Identificador;
-            recurso.Titulo = dto.Titulo;
+            recurso.Identificador = identificador;
+            recurso.Titulo = titulo;
             recurso.FechaPublicacion = dto.FechaPublicacion;
             recurso.CategoriaId = dto.CategoriaId;
 
